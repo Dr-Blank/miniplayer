@@ -1,14 +1,18 @@
 name: miniplayer
 description: A lightweight flutter package to simplify the creation of a miniplayer.
-version: 1.0.3
+version: 2.0.0
 homepage: https://www.peterscode.dev
-repository: https://github.com/dxvid-pts/miniplayer
+repository: https://github.com/Dr-Blank/miniplayer
 
 environment:
   sdk: ">=2.12.0 <4.0.0"
 
 dependencies:
   flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
     sdk: flutter
 
 # For information on the generic Dart part of this file, see the

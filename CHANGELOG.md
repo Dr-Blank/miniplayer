@@ -1,3 +1,9 @@
+## 2.0.0
+
+* **Breaking:** a tap on the panel no longer toggles it. Pass `onTapWhenMinimized` and `onTapWhenExpanded` to choose what a tap does in each state; a tap does nothing when the callback is null. To keep the old behaviour, snap with a `MiniplayerController` in both callbacks.
+* Added `onHeightChanged`, called with the panel height whenever it changes
+* Added `onDragDown`, called with the drag-down percentage
+
 ## 1.0.1
 
 * Added dark theme support [#13](https://github.com/peterscodee/miniplayer/issues/13)

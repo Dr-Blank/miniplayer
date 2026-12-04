@@ -57,6 +57,17 @@ class Miniplayer extends StatefulWidget {
   ///Used to set the color of the background box shadow
   final Color backgroundBoxShadow;
 
+  ///Called when the panel is tapped while it is not fully expanded.
+  ///A tap does nothing when this is null.
+  final VoidCallback? onTapWhenMinimized;
+
+  ///Called when the panel is tapped while it is fully expanded.
+  ///A tap does nothing when this is null.
+  final VoidCallback? onTapWhenExpanded;
+
+  ///Called with the panel height whenever it changes.
+  final ValueChanged<double>? onHeightChanged;
+
   const Miniplayer({
     Key? key,
     required this.minHeight,
@@ -72,6 +83,9 @@ class Miniplayer extends StatefulWidget {
     this.onDismissed,
     this.controller,
     this.backgroundBoxShadow = Colors.black45,
+    this.onTapWhenMinimized,
+    this.onTapWhenExpanded,
+    this.onHeightChanged,
   }) : super(key: key);
 
   @override
@@ -125,6 +139,7 @@ class _MiniplayerState extends State<Miniplayer> with TickerProviderStateMixin {
     } else {
       heightNotifier = widget.valueNotifier!;
     }
+    heightNotifier.addListener(_notifyHeightChanged);
 
     // add listener to dragDownPercentage
     if (widget.onDragDown != null) {
@@ -154,6 +169,7 @@ class _MiniplayerState extends State<Miniplayer> with TickerProviderStateMixin {
   @override
   void dispose() {
     _heightController.close();
+    heightNotifier.removeListener(_notifyHeightChanged);
 
     if (_animationController != null) {
       _animationController!.dispose();
@@ -237,9 +253,7 @@ class _MiniplayerState extends State<Miniplayer> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    onTap: () => _snapToPosition(_dragHeight != widget.maxHeight
-                        ? PanelState.MAX
-                        : PanelState.MIN),
+                    onTap: _onTap,
                     onPanStart: (details) {
                       _startHeight = _dragHeight;
                       updateCount = 0;
@@ -320,6 +334,17 @@ class _MiniplayerState extends State<Miniplayer> with TickerProviderStateMixin {
       ),
     );
   }
+
+  ///Handles a tap on the panel itself, depending on whether it is expanded
+  void _onTap() {
+    final isExpanded = _dragHeight == widget.maxHeight;
+    final onTap =
+        isExpanded ? widget.onTapWhenExpanded : widget.onTapWhenMinimized;
+    onTap?.call();
+  }
+
+  void _notifyHeightChanged() =>
+      widget.onHeightChanged?.call(heightNotifier.value);
 
   ///Determines whether the panel should be updated in height or discarded
   void _handleHeightChange({bool animation = false}) {
